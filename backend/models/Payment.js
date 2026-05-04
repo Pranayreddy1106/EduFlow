@@ -3,7 +3,7 @@ import {Schema,model,Types} from "mongoose"
 const paymentSchema = new Schema({
     user:{
         type:Types.ObjectId,
-        ref:"user"//name of the user model
+        ref:"User"//name of the user model
     },
     course:{
         type:Types.ObjectId,
