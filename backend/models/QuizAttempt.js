@@ -1,20 +1,35 @@
-import mongoose, { Mongoose } from "mongoose";
+import { Schema, model, Types } from "mongoose";
 
-const quizAttemptSchema=new mongoose.Schema(
-    {
-        userId:{
-            type:mongoose.Schema.Types.ObjectId,
-            ref:"User",
-        },
-        courseId:{
-            type:mongoose.Schema.Types.ObjectId,
-            ref:"Course",
-        },
-        score:Number,
-        total:Number,
-        passes:Boolean,
+const quizAttemptSchema = new Schema(
+  {
+    userId: {
+      type: Types.ObjectId,
+      ref: "user",
+      required: [true, "User ID is required"],
     },
-    {timestamps:true}
+    courseId: {
+      type: Types.ObjectId,
+      ref: "course",
+      required: [true, "Course ID is required"],
+    },
+    score: {
+      type: Number,
+      required: [true, "Score is required"],
+    },
+    total: {
+      type: Number,
+      required: [true, "Total is required"],
+    },
+    passes: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  {
+    versionKey: false,
+    timestamps: true,
+    strict: "throw",
+  },
 );
 
-export default mongoose.model("QuizAttempt",quizAttemptSchema);
+export const QuizAttemptModel = model("quizattempt", quizAttemptSchema);

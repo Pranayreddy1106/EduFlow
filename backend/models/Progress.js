@@ -1,37 +1,39 @@
-import mongoose from "mongoose";
+import { Schema, model, Types } from "mongoose";
 
-const progressSchema = new mongoose.Schema(
-{
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
-  },
-
-  courseId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Course",
-    required: true,
-
-  },
-
-  completedLectures: {
-    type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Lecture" }],
-    default: [],
-  },
-
-  lastWatched: {
-    lectureId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Lecture",
+const progressSchema = new Schema(
+  {
+    userId: {
+      type: Types.ObjectId,
+      ref: "user",
+      required: [true, "User ID is required"],
     },
-    timestamp: {
-      type: Number, // in seconds
-      default: 0,
+    courseId: {
+      type: Types.ObjectId,
+      ref: "course",
+      required: [true, "Course ID is required"],
+    },
+    completedLectures: [
+      {
+        type: Types.ObjectId,
+        ref: "lecture",
+      },
+    ],
+    lastWatched: {
+      lectureId: {
+        type: Types.ObjectId,
+        ref: "lecture",
+      },
+      timestamp: {
+        type: Number, // in seconds
+        default: 0,
+      },
     },
   },
-},
-{ timestamps: true }
+  {
+    versionKey: false,
+    timestamps: true,
+    strict: "throw",
+  },
 );
 
-export default mongoose.model("Progress", progressSchema);
+export const ProgressModel = model("progress", progressSchema);

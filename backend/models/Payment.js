@@ -1,23 +1,32 @@
-import {Schema,model,Types} from "mongoose"
+import { Schema, model, Types } from "mongoose";
 
-const paymentSchema = new Schema({
-    user:{
-        type:Types.ObjectId,
-        ref:"User"//name of the user model
+const paymentSchema = new Schema(
+  {
+    user: {
+      type: Types.ObjectId,
+      ref: "user",
+      required: [true, "User ID is required"],
     },
-    course:{
-        type:Types.ObjectId,
-        ref:"course"// name of course model
+    course: {
+      type: Types.ObjectId,
+      ref: "course",
+      required: [true, "Course ID is required"],
     },
-    paymentStatus:{
-        type: String,
-        enum: ["paid"],
-        default: "paid"
+    paymentStatus: {
+      type: String,
+      enum: ["paid"],
+      default: "paid",
     },
-    transactionId:String,
+    transactionId: {
+      type: String,
+      required: [true, "Transaction ID is required"],
+    },
+  },
+  {
+    versionKey: false,
+    timestamps: true,
+    strict: "throw",
+  },
+);
 
-},{
-    timestamps:true
-});
-
-export const paymentModel= model("payment",paymentSchema) 
+export const PaymentModel = model("payment", paymentSchema);

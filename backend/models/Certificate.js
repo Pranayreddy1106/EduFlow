@@ -1,30 +1,32 @@
-import {Schema,Types,model} from "mongoose"
-// import { v4 as uuidv4 } from "uuid";
+import { Schema, model, Types } from "mongoose";
 
-const certificateSchema = Schema({
-    
-  userId: {
-    type: Types.ObjectId,
-    ref: "User",
+const certificateSchema = new Schema(
+  {
+    userId: {
+      type: Types.ObjectId,
+      ref: "user",
+      required: [true, "User ID is required"],
+    },
+    courseId: {
+      type: Types.ObjectId,
+      ref: "course",
+      required: [true, "Course ID is required"],
+    },
+    certificateId: {
+      type: String,
+      required: [true, "Certificate ID is required"],
+      unique: true,
+    },
+    issuedAt: {
+      type: Date,
+      default: Date.now,
+    },
   },
-
-  courseId: {
-    type: Types.ObjectId,
-    ref: "Course",
+  {
+    versionKey: false,
+    timestamps: true,
+    strict: "throw",
   },
+);
 
-  certificateId: {
-    type: String,
-    // default: uuidv4,
-    unique: true,
-  },
-
-  issuedAt: {
-    type: Date,
-    default: Date.now,
-  },
-},
-{ timestamps: true }
-)
-
-export const CertificateModel = model("certificate",certificateSchema)
+export const CertificateModel = model("certificate", certificateSchema);
