@@ -1,28 +1,34 @@
-import {mongoose} from "mongoose";
+import { Schema, model, Types } from "mongoose";
 
-const quizSchema=new mongoose.Schema({
-    courseId:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"Course",
-        required:true,
+const questionSchema = new Schema({
+  question: {
+    type: String,
+    required: [true, "Question text is required"],
+  },
+  options: {
+    type: [String],
+    validate: [arr => arr.length === 4, "Must have 4 options"],
+  },
+  correctAnswer: {
+    type: Number,
+    required: [true, "Correct answer index is required"],
+  },
+});
+
+const quizSchema = new Schema(
+  {
+    courseId: {
+      type: Types.ObjectId,
+      ref: "course",
+      required: [true, "Course ID is required"],
     },
-    questions:[
-        {
-            question:{
-                type:String,
-                required:true},
-            options:{
-                type:[String],
-                validate:[arr=>arr.length===4,"Must have 4 options"],
-            },
-            correctAnswer:{
-                type:Number,
-                required:true
-            },
-        }
-    ],
-},
-{timestamps:true}
+    questions: [{ type: questionSchema, default: [] }],
+  },
+  {
+    versionKey: false,
+    timestamps: true,
+    strict: "throw",
+  },
 );
 
-export default mongoose.model("Quiz",quizSchema);
+export const QuizModel = model("quiz", quizSchema);

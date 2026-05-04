@@ -1,15 +1,24 @@
-import mongoose from 'mongoose';
+import { Schema, model, Types } from "mongoose";
 
-const lectureSchema = new mongoose.Schema(
+const resourceSchema = new Schema({
+  title: {
+    type: String,
+  },
+  url: {
+    type: String,
+  },
+});
+
+const lectureSchema = new Schema(
   {
     title: {
       type: String,
-      required: true,
+      required: [true, "Title is required"],
       trim: true,
     },
     videoUrl: {
       type: String,
-      required: true,
+      required: [true, "Video URL is required"],
     },
     description: {
       type: String,
@@ -23,22 +32,18 @@ const lectureSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    resources: {
-      type: [
-        {
-          title: { type: String },
-          url: { type: String },
-        }
-      ],
-      default: [],
-    },
+    resources: [{ type: resourceSchema, default: [] }],
     courseId: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: Types.ObjectId,
       ref: "course",
-      required: true,
+      required: [true, "Course ID is required"],
     },
   },
-  { timestamps: true }
+  {
+    versionKey: false,
+    timestamps: true,
+    strict: "throw",
+  },
 );
 
-export default mongoose.model('Lecture', lectureSchema);
+export const LectureModel = model("lecture", lectureSchema);

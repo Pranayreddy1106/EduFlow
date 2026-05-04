@@ -1,21 +1,38 @@
-// models/User.js
-import mongoose from "mongoose";
+import { Schema, model, Types } from "mongoose";
 import bcrypt from "bcryptjs";
 
-const userSchema = new mongoose.Schema(
-{
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-  role: {
-    type: String,
-    enum: ["student", "instructor", "admin"],
-    default: "student",
+const userSchema = new Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Name is required"],
+    },
+    email: {
+      type: String,
+      required: [true, "Email is required"],
+      unique: true,
+    },
+    password: {
+      type: String,
+      required: [true, "Password is required"],
+    },
+    role: {
+      type: String,
+      enum: ["student", "instructor", "admin"],
+      default: "student",
+    },
+    bio: {
+      type: String,
+    },
+    avatar: {
+      type: String,
+    },
   },
-  bio: String,
-  avatar: String,
-},
-{ timestamps: true }
+  {
+    versionKey: false,
+    timestamps: true,
+    strict: "throw",
+  },
 );
 
 // hash password
@@ -30,4 +47,4 @@ userSchema.methods.comparePassword = function (entered) {
   return bcrypt.compare(entered, this.password);
 };
 
-export default mongoose.model("User", userSchema);
+export const UserModel = model("user", userSchema);
