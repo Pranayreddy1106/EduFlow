@@ -19,7 +19,7 @@ export const createPayment = async (req, res, next) => {
       });
     }
 
-    // 🔥 Prevent duplicate payment
+    //  Prevent duplicate payment
     const existing = await Payment.findOne({
       user: userId,
       course: courseId,
@@ -31,7 +31,7 @@ export const createPayment = async (req, res, next) => {
       });
     }
 
-    // ✅ Create payment
+    //  Create payment
     const payment = await Payment.create({
       user: userId,
       course: courseId,
@@ -40,7 +40,7 @@ export const createPayment = async (req, res, next) => {
       transactionId: "DEMO_" + Date.now(),
     });
 
-    // 🔥 Auto enroll after payment (atomic)
+    //  Auto enroll after payment (atomic)
     await Course.findByIdAndUpdate(courseId, {
       $addToSet: { students: userId },
     });

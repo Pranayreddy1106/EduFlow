@@ -1,17 +1,16 @@
 import express from "express";
 import {
-  enrollCourse,
-  isEnrolled
+  isEnrolled,
+  getMyCourses,
+  getCourseById,
 } from "../controllers/course.controller.js";
 
 import { verifyToken } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-// Enroll
-router.post("/:id/enroll", verifyToken, enrollCourse);
-
-// Check enrollment
-router.get("/:id/is-enrolled", verifyToken, isEnrolled);
+router.get("/courses/:id/is-enrolled", verifyToken, isEnrolled);
+router.get("/courses/my", verifyToken, getMyCourses);
+router.get("/courses/:id", getCourseById);
 
 export default router;
