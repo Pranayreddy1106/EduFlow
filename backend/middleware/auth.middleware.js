@@ -1,27 +1,41 @@
 import jwt from "jsonwebtoken";
+import User from "../models/User.js";
 
-export const verifyToken = (req, res, next) => {
+export const verifyToken = async (req, res, next) => {
   try {
-    console.log("AUTH HEADER:", req.headers.authorization);
+    const authHeader = req.headers.authorization;
 
-    const token = req.headers.authorization?.split(" ")[1];
-    if (!token) {
-      return res.status(401).json({ message: "No token provided" });
+    // 1. Check header exists
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        message: "No token provided",
+      });
     }
-    console.log("TOKEN:", token);
 
+    // 2. Extract token
+    const token = authHeader.split(" ")[1];
+
+    // 3. Verify JWT
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    console.log("DECODED:", decoded);
+    // 4. Get user from DB
+    const user = await User.findById(decoded.id).select("-password");
 
-    req.user = {
-      ...decoded,
-      _id: decoded.id,
-      id: decoded.id,
-    };
+    if (!user) {
+      return res.status(401).json({
+        message: "User not found",
+      });
+    }
+
+    // 5. Attach user to request
+    req.user = user;
+    req.token = token;
+
     next();
+
   } catch (err) {
-    console.log("JWT ERROR:", err.message);
-    return res.status(401).json({ message: "Invalid token" });
+    return res.status(401).json({
+      message: "Invalid or expired token",
+    });
   }
 };

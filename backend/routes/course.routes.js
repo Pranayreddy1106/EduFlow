@@ -4,7 +4,7 @@ import {
   isEnrolled,
   getMyCourses,
   getCourseById,
-  enrollCourse   // ✅ ADD THIS
+  enrollCourse   // ADD THIS
 } from "../controllers/course.controller.js";
 
 import { verifyToken } from "../middleware/auth.middleware.js";

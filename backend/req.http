@@ -7,10 +7,10 @@ POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-  "name": "Instructor1",
-  "email": "instructor@test.com",
+  "name": "student11",
+  "email": "student11@test.com",
   "password": "123456",
-  "role": "instructor"
+  "role": "student"
 }
 
 ###
@@ -33,10 +33,13 @@ POST http://localhost:5000/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "instructor1@test.com",
+  "email": "student11@test.com",
   "password": "123456"
 }
 
+###====================LOGOUT====================
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZjliYWQ0NjNlOTE0N2UxYThjYWE1ZiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzc3OTk3MTA4LCJleHAiOjE3Nzg2MDE5MDh9.U3mBwd-DLcFv0Q3LhK15ioHRCnai63e1ZjIzwF3EluM
 ###
 
 @name loginAdmin
@@ -61,7 +64,7 @@ Content-Type: application/json
 
 # @name createCourse
 POST {{baseUrl}}/courses
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZjlhMDhjYTlmNDAxNmRiMjU5Yzg4ZiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzc3OTcwNzgwLCJleHAiOjE3Nzg1NzU1ODB9.7qDmU27TgqwPyVT_oE8Q7cGK6PojzUqr1o_b8h2rIFk
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZmExNTcxMTk1OGVjYmJkNDgyMDQ1MyIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzc3OTk3MTkyLCJleHAiOjE3Nzg2MDE5OTJ9.8ZlA_fYyY_Z74IFpl5tPHVk0W7zUbka1ZLEtnVX5yuw
 Content-Type: application/json
 
 {
@@ -77,11 +80,11 @@ Content-Type: application/json
 
 ### ================== ENROLL ==================
 
-POST {{baseUrl}}/courses/{{courseId}}/enroll
-Authorization: Bearer {{studentToken}}
-
+POST {{baseUrl}}/courses/69f9af3d7066dda14d99c07e/enroll
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZmExNTcxMTk1OGVjYmJkNDgyMDQ1MyIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzc3OTk3MTkyLCJleHAiOjE3Nzg2MDE5OTJ9.8ZlA_fYyY_Z74IFpl5tPHVk0W7zUbka1ZLEtnVX5yuw
 ###
-
+GET {{baseUrl}}/courses/69f9af3d7066dda14d99c07/is-enrolled
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZjliYWQ0NjNlOTE0N2UxYThjYWE1ZiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzc3OTczOTgzLCJleHAiOjE3Nzg1Nzg3ODN9.vNsgiU7XMaUTjITqkQmoIrJTpJMoz-3_9P1mJgw_NPo
 ### ================== QUIZ ==================
 
 POST {{baseUrl}}/quizzes/quiz/{{courseId}}

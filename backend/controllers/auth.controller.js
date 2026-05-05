@@ -1,76 +1,141 @@
-// controllers/auth.controller.js
+import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import { generateToken } from "../utils/generateToken.js";
 
-// REGISTER
+
+// ================= REGISTER =================
 export const registerUser = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
-    // prevent admin creation
-    const finalRole = role === "instructor" ? "instructor" : "student";
+    const exists = await User.findOne({ email });
 
-    // check existing user
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: "User already exists" });
+    if (exists) {
+      return res.status(409).json({
+        message: "User already exists",
+      });
     }
 
-    // DO NOT hash here (model will handle it)
     const user = await User.create({
       name,
       email,
       password,
-      role: finalRole,
+      role: role === "instructor" ? "instructor" : "student",
     });
 
-    res.status(201).json({
-      message: "User registered",
+    return res.status(201).json({
+      message: "User registered successfully",
       user: {
         id: user._id,
+        name: user.name,
         email: user.email,
         role: user.role,
       },
     });
+
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({
+      message: "Server error",
+    });
   }
 };
 
-// LOGIN
+
+// ================= LOGIN =================
 export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
     const user = await User.findOne({ email });
 
-    if (!user) {
-      return res.status(400).json({ message: "Invalid credentials" });
-    }
-
-    const isMatch = await user.comparePassword(password);
-
-    if (!isMatch) {
-      return res.status(400).json({ message: "Invalid credentials" });
+    if (!user || !(await user.comparePassword(password))) {
+      return res.status(401).json({
+        message: "Invalid credentials",
+      });
     }
 
     const token = generateToken(user);
 
-    res.json({
+    return res.status(200).json({
       message: "Login successful",
       token,
       user: {
         id: user._id,
+        name: user.name,
         email: user.email,
         role: user.role,
       },
     });
+
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({
+      message: "Server error",
+    });
   }
 };
 
-// GET CURRENT USER
+
+// ================= GET ME =================
 export const getMe = async (req, res) => {
-  res.json(req.user);
+  try {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        message: "No token provided",
+      });
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      return res.status(401).json({
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    });
+
+  } catch (err) {
+    return res.status(401).json({
+      message: "Invalid or expired token",
+    });
+  }
+};
+
+
+// ================= LOGOUT =================
+export const logoutUser = (req, res) => {
+  try {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        message: "No token provided",
+      });
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    //verify token
+    jwt.verify(token, process.env.JWT_SECRET);
+
+    return res.status(200).json({
+      message: "Logged out successfully",
+    });
+
+  } catch (err) {
+    return res.status(401).json({
+      message: "Invalid token",
+    });
+  }
 };

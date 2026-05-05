@@ -15,6 +15,12 @@ const userSchema = new mongoose.Schema(
   bio: String,
   avatar: String,
 },
+{
+  currentToken: {
+    type: String,
+    default: null
+  }
+},
 { timestamps: true }
 );
 
