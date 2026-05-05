@@ -4,12 +4,12 @@ const certificateSchema = new Schema(
   {
     userId: {
       type: Types.ObjectId,
-      ref: "user",
+      ref: "User",
       required: [true, "User ID is required"],
     },
     courseId: {
       type: Types.ObjectId,
-      ref: "course",
+      ref: "Course",
       required: [true, "Course ID is required"],
     },
     certificateId: {
@@ -29,4 +29,4 @@ const certificateSchema = new Schema(
   },
 );
 
-export const CertificateModel = model("certificate", certificateSchema);
+export const CertificateModel = model("Certificate", certificateSchema);

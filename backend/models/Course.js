@@ -44,4 +44,4 @@ const courseSchema = new Schema(
   },
 );
 
-export const CourseModel = model("course", courseSchema);
+export const CourseModel = model("Course", courseSchema); 

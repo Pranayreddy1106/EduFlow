@@ -4,29 +4,37 @@ const paymentSchema = new Schema(
   {
     user: {
       type: Types.ObjectId,
-      ref: "user",
-      required: [true, "User ID is required"],
+      ref: "User",
+      required: true,
     },
     course: {
       type: Types.ObjectId,
-      ref: "course",
-      required: [true, "Course ID is required"],
+      ref: "Course",
+      required: true,
+    },
+    amount: {
+      type: Number,
+      required: true,
     },
     paymentStatus: {
       type: String,
-      enum: ["paid"],
+      enum: ["pending", "paid", "failed"],
       default: "paid",
     },
     transactionId: {
       type: String,
-      required: [true, "Transaction ID is required"],
+      required: true,
+      unique: true,
     },
   },
   {
-    versionKey: false,
     timestamps: true,
+    versionKey: false,
     strict: "throw",
-  },
+  }
 );
 
-export const PaymentModel = model("payment", paymentSchema);
+//  Prevent duplicate payment for same course
+paymentSchema.index({ user: 1, course: 1 }, { unique: true });
+
+export const Payment = model("Payment", paymentSchema);

@@ -11,6 +11,7 @@ import paymentRoutes from './routes/payment.routes.js';
 import reviewRoutes from './routes/review.routes.js';
 import certificateRoutes from './routes/certificate.routes.js';
 
+
 dotenv.config();
 
 const app = express();
