@@ -20,6 +20,12 @@ const courseSchema = new Schema(
       ref: "user",
       required: [true, "Instructor ID is required"],
     },
+    
+      price:{
+        type: Number,
+        required: [true, "Price is required"],
+      },
+    
     lectures: [
       {
         type: Types.ObjectId,

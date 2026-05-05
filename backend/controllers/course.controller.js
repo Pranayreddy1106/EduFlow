@@ -1,5 +1,25 @@
 import { CourseModel as Course } from "../models/Course.js";
 
+// CREATE COURSE (Instructor only)
+export const createCourse = async (req, res, next) => {
+  try {
+    const instructorId = req.user._id;
+
+    const course = await Course.create({
+      ...req.body,
+      instructor: instructorId,
+    });
+
+    res.status(201).json({
+      message: "Course created successfully",
+      course,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ENROLL COURSE (Student)
 export const enrollCourse = async (req, res, next) => {
   try {
     const userId = req.user._id;
@@ -11,14 +31,12 @@ export const enrollCourse = async (req, res, next) => {
       return res.status(404).json({ message: "Course not found" });
     }
 
-    //  Prevent instructor self-enroll
     if (course.instructor.toString() === userId.toString()) {
       return res.status(400).json({
         message: "Instructor cannot enroll in own course",
       });
     }
 
-    //  FIX ObjectId comparison
     const alreadyEnrolled = course.students.some(
       (id) => id.toString() === userId.toString()
     );
@@ -29,7 +47,6 @@ export const enrollCourse = async (req, res, next) => {
       });
     }
 
-    //  Atomic update (no duplicates)
     await Course.findByIdAndUpdate(courseId, {
       $addToSet: { students: userId },
     });
@@ -38,19 +55,17 @@ export const enrollCourse = async (req, res, next) => {
       message: "Enrollment successful",
       courseId,
     });
-
   } catch (err) {
     next(err);
   }
 };
 
-
+// CHECK ENROLLMENT
 export const isEnrolled = async (req, res, next) => {
   try {
     const userId = req.user._id;
     const courseId = req.params.id;
 
-    //  Optimized query (no manual includes)
     const course = await Course.findOne({
       _id: courseId,
       students: userId,
@@ -59,12 +74,12 @@ export const isEnrolled = async (req, res, next) => {
     res.status(200).json({
       enrolled: !!course,
     });
-
   } catch (err) {
     next(err);
   }
 };
 
+// GET MY COURSES (Student enrolled courses)
 export const getMyCourses = async (req, res, next) => {
   try {
     const userId = req.user._id;
@@ -77,13 +92,12 @@ export const getMyCourses = async (req, res, next) => {
       count: courses.length,
       courses,
     });
-
   } catch (err) {
     next(err);
   }
 };
 
-
+// GET SINGLE COURSE
 export const getCourseById = async (req, res, next) => {
   try {
     const course = await Course.findById(req.params.id)
@@ -95,7 +109,6 @@ export const getCourseById = async (req, res, next) => {
     }
 
     res.status(200).json(course);
-
   } catch (err) {
     next(err);
   }

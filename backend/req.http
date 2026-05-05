@@ -7,10 +7,10 @@ POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-  "name": "Student One",
-  "email": "student@test.com",
+  "name": "Instructor1",
+  "email": "instructor@test.com",
   "password": "123456",
-  "role": "student"
+  "role": "instructor"
 }
 
 ###
@@ -33,7 +33,7 @@ POST http://localhost:5000/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "student@test.com",
+  "email": "instructor1@test.com",
   "password": "123456"
 }
 
@@ -61,15 +61,14 @@ Content-Type: application/json
 
 # @name createCourse
 POST {{baseUrl}}/courses
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZjlhMDhjYTlmNDAxNmRiMjU5Yzg4ZiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzc3OTcwNzgwLCJleHAiOjE3Nzg1NzU1ODB9.7qDmU27TgqwPyVT_oE8Q7cGK6PojzUqr1o_b8h2rIFk
 Content-Type: application/json
 
 {
   "title": "Test Course",
   "description": "Demo course",
-  "price": 0
+  "price": 2000
 }
-
 ###
 
 @courseId = {{createCourse.response.body._id}}
