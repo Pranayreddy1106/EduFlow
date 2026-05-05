@@ -1,6 +1,6 @@
 import { CourseModel as Course } from "../models/Course.js";
 
-export const enrollCourse = async (req, res, next) => {
+export const enrollCourse = async (req, res) => {
   try {
     const userId = req.user._id;
     const courseId = req.params.id;
@@ -40,12 +40,12 @@ export const enrollCourse = async (req, res, next) => {
     });
 
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };
 
 
-export const isEnrolled = async (req, res, next) => {
+export const isEnrolled = async (req, res) => {
   try {
     const userId = req.user._id;
     const courseId = req.params.id;
@@ -61,11 +61,11 @@ export const isEnrolled = async (req, res, next) => {
     });
 
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };
 
-export const getMyCourses = async (req, res, next) => {
+export const getMyCourses = async (req, res) => {
   try {
     const userId = req.user._id;
 
@@ -79,12 +79,12 @@ export const getMyCourses = async (req, res, next) => {
     });
 
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };
 
 
-export const getCourseById = async (req, res, next) => {
+export const getCourseById = async (req, res) => {
   try {
     const course = await Course.findById(req.params.id)
       .populate("instructor", "name email")
@@ -97,6 +97,6 @@ export const getCourseById = async (req, res, next) => {
     res.status(200).json(course);
 
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };

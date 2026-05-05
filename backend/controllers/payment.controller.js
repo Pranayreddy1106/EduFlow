@@ -1,7 +1,7 @@
 import { Payment } from "../models/Payment.js";
 import { CourseModel as Course } from "../models/Course.js";
 
-export const createPayment = async (req, res, next) => {
+export const createPayment = async (req, res) => {
   try {
     const userId = req.user._id;
     const { courseId } = req.body;
@@ -51,6 +51,6 @@ export const createPayment = async (req, res, next) => {
     });
 
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };
