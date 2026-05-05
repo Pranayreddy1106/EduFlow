@@ -58,6 +58,6 @@ export const createPaymentAndEnroll = async (req, res, next) => {
       },
     });
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };

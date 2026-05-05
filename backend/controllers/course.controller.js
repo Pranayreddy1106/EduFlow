@@ -56,7 +56,7 @@ export const enrollCourse = async (req, res, next) => {
       courseId,
     });
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };
 
@@ -75,7 +75,7 @@ export const isEnrolled = async (req, res, next) => {
       enrolled: !!course,
     });
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };
 
@@ -93,7 +93,7 @@ export const getMyCourses = async (req, res, next) => {
       courses,
     });
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };
 
@@ -110,6 +110,6 @@ export const getCourseById = async (req, res, next) => {
 
     res.status(200).json(course);
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 };
