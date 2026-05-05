@@ -1,10 +1,8 @@
 ### ================== CONFIG ==================
-
 @baseUrl = http://localhost:5000/api
 
 ### ================== REGISTER ==================
 
-### Register Student
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
@@ -17,20 +15,6 @@ Content-Type: application/json
 
 ###
 
-### Register Instructor
-POST {{baseUrl}}/auth/register
-Content-Type: application/json
-
-{
-  "name": "Instructor One",
-  "email": "instructor@test.com",
-  "password": "123456",
-  "role": "instructor"
-}
-
-###
-
-### Register Admin
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
@@ -45,8 +29,7 @@ Content-Type: application/json
 
 ### ================== LOGIN ==================
 
-### Login Student
-# @name loginStudent
+@name loginStudent
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -57,20 +40,7 @@ Content-Type: application/json
 
 ###
 
-### Login Instructor
-# @name loginInstructor
-POST {{baseUrl}}/auth/login
-Content-Type: application/json
-
-{
-  "email": "instructor@test.com",
-  "password": "123456"
-}
-
-###
-
-### Login Admin
-# @name loginAdmin
+@name loginAdmin
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -84,116 +54,85 @@ Content-Type: application/json
 ### ================== TOKENS ==================
 
 @studentToken = {{loginStudent.response.body.token}}
-@instructorToken = {{loginInstructor.response.body.token}}
 @adminToken = {{loginAdmin.response.body.token}}
 
 ###
 
-### ================== PROTECTED ROUTES ==================
+### ================== CREATE COURSE ==================
 
-### Get Current Student
-GET {{baseUrl}}/auth/me
-Authorization: Bearer {{studentToken}}
-
-###
-
-### Get Current Instructor
-GET {{baseUrl}}/auth/me
-Authorization: Bearer {{instructorToken}}
-
-###
-
-### Get Current Admin
-GET {{baseUrl}}/auth/me
+# @name createCourse
+POST {{baseUrl}}/courses
 Authorization: Bearer {{adminToken}}
-
-###
-
-### ================== PAYMENT ==================
-
-### Create Payment (Student)
-POST {{baseUrl}}/payments/create
-Authorization: Bearer {{studentToken}}
 Content-Type: application/json
 
 {
-  "courseId": "PUT_COURSE_ID_HERE"
+  "title": "Test Course",
+  "description": "Demo course",
+  "price": 0
 }
 
 ###
 
-### ================== ENROLLMENT ==================
+@courseId = {{createCourse.response.body._id}}
 
-### Enroll in Course
-POST {{baseUrl}}/courses/PUT_COURSE_ID_HERE/enroll
+###
+
+### ================== ENROLL ==================
+
+POST {{baseUrl}}/courses/{{courseId}}/enroll
 Authorization: Bearer {{studentToken}}
 
 ###
 
-### Check Enrollment Status
-GET {{baseUrl}}/courses/PUT_COURSE_ID_HERE/is-enrolled
-Authorization: Bearer {{studentToken}}
+### ================== QUIZ ==================
 
-###
-
-### ================== DUPLICATE TEST ==================
-
-### Try Duplicate Enrollment (Should Fail)
-POST {{baseUrl}}/courses/PUT_COURSE_ID_HERE/enroll
-Authorization: Bearer {{studentToken}}
-
-###
-
-### ================== OPTIONAL ==================
-
-### Get Course Details (Verify students array)
-GET {{baseUrl}}/courses/PUT_COURSE_ID_HERE
-Authorization: Bearer {{studentToken}}
-
-###
-
-### ================== FEEDBACK ==================
-
-### Add Review (Student)
-POST {{baseUrl}}/reviews
-Authorization: Bearer {{studentToken}}
+POST {{baseUrl}}/quizzes/quiz/{{courseId}}
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {
-  "courseId": "PUT_COURSE_ID_HERE",
-  "rating": 5,
-  "comment": "Excellent course!"
+  "questions": [
+    {
+      "question": "2+2?",
+      "options": ["1", "2", "3", "4"],
+      "correctAnswer": 3
+    },
+    {
+      "question": "Capital of India?",
+      "options": ["Mumbai", "Delhi", "Chennai", "Hyderabad"],
+      "correctAnswer": 1
+    }
+  ]
 }
 
 ###
 
-### Get Reviews for Course
-GET {{baseUrl}}/reviews/course/PUT_COURSE_ID_HERE
+GET {{baseUrl}}/quizzes/quiz/{{courseId}}
+Authorization: Bearer {{studentToken}}
 
 ###
 
-### Duplicate Review Test (Should Fail)
-POST {{baseUrl}}/reviews
+POST {{baseUrl}}/quizzes/quiz/attempt/{{courseId}}
 Authorization: Bearer {{studentToken}}
 Content-Type: application/json
 
 {
-  "courseId": "PUT_COURSE_ID_HERE",
-  "rating": 4,
-  "comment": "Trying duplicate review"
+  "answers": [3, 1]
 }
 
 ###
 
-### Optional: Instructor trying to add review (for testing roles)
-POST {{baseUrl}}/reviews
-Authorization: Bearer {{instructorToken}}
+### ================== CERTIFICATE ==================
+
+POST {{baseUrl}}/certificates/certificate/generate
+Authorization: Bearer {{studentToken}}
 Content-Type: application/json
 
 {
-  "courseId": "PUT_COURSE_ID_HERE",
-  "rating": 5,
-  "comment": "Instructor test review"
+  "courseId": "{{courseId}}"
 }
 
 ###
+
+GET {{baseUrl}}/certificates/certificate/{{courseId}}
+Authorization: Bearer {{studentToken}}

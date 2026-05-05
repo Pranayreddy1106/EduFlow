@@ -1,4 +1,3 @@
-// middleware/role.middleware.js
 export const restrictTo = (...roles) => {
   return (req, res, next) => {
     if (!roles.includes(req.user.role)) {
