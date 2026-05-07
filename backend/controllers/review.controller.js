@@ -17,7 +17,7 @@ export const addReview=async(req,res)=>{
         const review=await ReviewModel.create({
             userId:req.user._id,
             courseId,
-            instructorId:course.instructor,
+            insturctorId:course.instructor,
             rating,
             comment,
         });

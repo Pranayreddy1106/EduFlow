@@ -3,7 +3,7 @@ import { CertificateModel } from "../models/Certificate.js";
 export const generateCertificate = async (req, res) => {
   try {
     const { courseId } = req.body;
-    const userId = req.user.id;
+    const userId = req.user._id;
 
     const existing = await CertificateModel.findOne({ userId, courseId });
     if (existing) {
@@ -26,7 +26,7 @@ export const generateCertificate = async (req, res) => {
 export const getCertificate = async (req, res) => { //get certificate by courseId and userId
   try {
     const { courseId } = req.params;
-    const userId = req.user.id;
+    const userId = req.user._id;
 
     const certificate = await CertificateModel.findOne({ userId, courseId });
 

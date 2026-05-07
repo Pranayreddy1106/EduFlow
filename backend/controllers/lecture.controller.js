@@ -1,5 +1,6 @@
 import { LectureModel } from "../models/Lecture.js";
 import { CourseModel } from "../models/Course.js";
+import { getEmbedUrl } from "../utils/videoHelper.js";
 
 export const addLecture = async (req, res, next) => {
   try {
@@ -19,11 +20,17 @@ export const addLecture = async (req, res, next) => {
     const lecture = await LectureModel.create({
       title,
       videoUrl,
+      embedUrl: getEmbedUrl(videoUrl),
       description,
       duration,
       isPreview,
       resources,
       courseId,
+    });
+
+    // Update course lectures array
+    await CourseModel.findByIdAndUpdate(courseId, {
+      $push: { lectures: lecture._id },
     });
 
     res.status(201).json({
@@ -38,8 +45,27 @@ export const addLecture = async (req, res, next) => {
 export const getLectures = async (req, res, next) => {
   try {
     const { courseId } = req.params;
+    const userId = req.user._id;
 
-    const lectures = await LectureModel.find({ courseId });
+    const course = await CourseModel.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: "Course not found" });
+    }
+
+    // Check if user is instructor or enrolled
+    const isInstructor = course.instructor.toString() === userId.toString();
+    const isEnrolled = course.students.some(
+      (id) => id.toString() === userId.toString()
+    );
+
+    let lectures;
+    if (isInstructor || isEnrolled || req.user.role === "admin") {
+      // Full access
+      lectures = await LectureModel.find({ courseId });
+    } else {
+      // Only preview lectures
+      lectures = await LectureModel.find({ courseId, isPreview: true });
+    }
 
     res.json({
       success: true,

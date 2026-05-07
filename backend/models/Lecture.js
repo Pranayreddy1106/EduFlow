@@ -20,6 +20,9 @@ const lectureSchema = new Schema(
       type: String,
       required: [true, "Video URL is required"],
     },
+    embedUrl: {
+      type: String,
+    },
     description: {
       type: String,
       default: "",

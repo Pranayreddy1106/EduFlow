@@ -10,6 +10,7 @@ import progressRoutes from './routes/progress.routes.js';
 import paymentRoutes from './routes/payment.routes.js';
 import reviewRoutes from './routes/review.routes.js';
 import certificateRoutes from './routes/certificate.routes.js';
+import { errorHandler } from './middleware/error.middleware.js';
 
 
 dotenv.config();
@@ -31,5 +32,18 @@ app.use('/api/progress', progressRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/certificates', certificateRoutes);
+
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.status(200).json({ message: 'Server is running' });
+});
+
+// 404 Handler
+app.use('*', (req, res) => {
+  res.status(404).json({ message: 'Route not found' });
+});
+
+// Global Error Handler (Must be last)
+app.use(errorHandler);
 
 export default app;

@@ -1,5 +1,6 @@
 import { QuizModel } from "../models/Quiz.js";
 import { QuizAttemptModel } from "../models/QuizAttempt.js";
+import { CourseModel } from "../models/Course.js";
 
 export const createQuiz = async (req, res) => {    //only instructor can create quiz for a course
   try {
@@ -23,9 +24,25 @@ export const createQuiz = async (req, res) => {    //only instructor can create 
   }
 };
 
-export const getQuiz = async (req, res) => {     //both instructor and student can view the quiz for a course
+export const getQuiz = async (req, res) => {
   try {
     const { courseId } = req.params;
+    const userId = req.user._id;
+
+    // Verify access
+    const course = await CourseModel.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: "Course not found" });
+    }
+
+    const isInstructor = course.instructor.toString() === userId.toString();
+    const isEnrolled = course.students.some(
+      (id) => id.toString() === userId.toString()
+    );
+
+    if (!isInstructor && !isEnrolled && req.user.role !== "admin") {
+      return res.status(403).json({ message: "Not enrolled in this course" });
+    }
 
     const quiz = await QuizModel.findOne({ courseId });
 
@@ -43,7 +60,7 @@ export const attemptQuiz = async (req, res) => {   //only students can attempt t
   try {
     const { courseId } = req.params;
     const { answers } = req.body;
-    const userId = req.user.id;
+    const userId = req.user._id;
 
     const quiz = await QuizModel.findOne({ courseId });
 

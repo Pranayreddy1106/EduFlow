@@ -12,7 +12,7 @@ const reviewSchema = new Schema(
       ref: "course",
       required: [true, "Course ID is required"],
     },
-    insturctorId: {
+    instructorId: {
       type: Types.ObjectId,
       ref: "user",
       required: [true, "Instructor ID is required"],
