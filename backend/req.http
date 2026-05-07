@@ -7,10 +7,10 @@ POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-  "name": "student11",
-  "email": "student11@test.com",
+  "name": "Instructor One",
+  "email": "instructor@test.com",
   "password": "123456",
-  "role": "student"
+  "role": "instructor"
 }
 
 ###
@@ -33,7 +33,7 @@ POST http://localhost:5000/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "student11@test.com",
+  "email": "student@test.com",
   "password": "123456"
 }
 
@@ -86,15 +86,15 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZmExNTcxM
 GET {{baseUrl}}/courses/69f9af3d7066dda14d99c07/is-enrolled
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZjliYWQ0NjNlOTE0N2UxYThjYWE1ZiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzc3OTczOTgzLCJleHAiOjE3Nzg1Nzg3ODN9.vNsgiU7XMaUTjITqkQmoIrJTpJMoz-3_9P1mJgw_NPo
 ### ================== QUIZ ==================
-
-POST {{baseUrl}}/quizzes/quiz/{{courseId}}
-Authorization: Bearer {{adminToken}}
+POST {{baseUrl}}/quizzes/quiz/69f9af3d7066dda14d99c07e
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZjlhMDhjYTlmNDAxNmRiMjU5Yzg4ZiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzc4MTI2NzA2LCJleHAiOjE3Nzg3MzE1MDZ9.T77b0xjseZvi6bU0jfKENHlGf6z7Bj6rTqzWTUKgjlA
 Content-Type: application/json
 
 {
+  "title": "Basic JavaScript Quiz",
   "questions": [
     {
-      "question": "2+2?",
+      "question": "2 + 2 = ?",
       "options": ["1", "2", "3", "4"],
       "correctAnswer": 3
     },
@@ -108,17 +108,20 @@ Content-Type: application/json
 
 ###
 
-GET {{baseUrl}}/quizzes/quiz/{{courseId}}
-Authorization: Bearer {{studentToken}}
+GET {{baseUrl}}/quizzes/quiz/69f9af3d7066dda14d99c07e
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5Zjk4ZGI5N2E5ZDljOTc5M2JmNTEwYSIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzc4MTI3MTE1LCJleHAiOjE3Nzg3MzE5MTV9.xmSvcI8JOV47t5Aa-Y_qedfjV2nKgfNNh6u3BYD6edk
 
 ###
 
-POST {{baseUrl}}/quizzes/quiz/attempt/{{courseId}}
-Authorization: Bearer {{studentToken}}
+POST {{baseUrl}}/quizzes/quiz/attempt/69f9af3d7066dda14d99c07e
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5Zjk4ZGI5N2E5ZDljOTc5M2JmNTEwYSIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzc4MTI3MzU0LCJleHAiOjE3Nzg3MzIxNTR9.61yMY837ElA7atjLT8Wgmc57TWitKaqsm3GCgPw8-qc
 Content-Type: application/json
 
 {
-  "answers": [3, 1]
+  "answers": [
+    { "questionIndex": 0, "selectedOption": 3 },
+    { "questionIndex": 1, "selectedOption": 1 }
+  ]
 }
 
 ###
