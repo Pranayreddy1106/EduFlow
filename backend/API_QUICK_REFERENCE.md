@@ -82,7 +82,7 @@ Authorization: Bearer {token}
 
 | Method | Endpoint | Role | Purpose |
 |--------|----------|------|---------|
-| POST | `/quizzes/quiz/:courseId` | Admin | Create |
+| POST | `/quizzes/quiz/:courseId` | Instructor/Admin | Create |
 | GET | `/quizzes/quiz/:courseId` | Auth | Get |
 | POST | `/quizzes/quiz/attempt/:courseId` | Student | Attempt |
 

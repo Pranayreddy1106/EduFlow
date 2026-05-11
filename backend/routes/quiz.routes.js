@@ -10,7 +10,7 @@ import { restrictTo as role } from "../middleware/role.middleware.js";
 
 const router = express.Router();
 
-router.post("/quiz/:courseId", auth, role("admin"), createQuiz);
+router.post("/quiz/:courseId", auth, role("instructor", "admin"), createQuiz);
 router.get("/quiz/:courseId", auth, getQuiz);
 router.post("/quiz/attempt/:courseId", auth, attemptQuiz);
 

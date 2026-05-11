@@ -1,6 +1,7 @@
 import { ProgressModel } from "../models/Progress.js";
 import { LectureModel } from "../models/Lecture.js";
 import { CourseModel } from "../models/Course.js";
+import { CertificateModel } from "../models/Certificate.js";
 
 // UPDATE PROGRESS (Mark lecture as watched)
 export const updateProgress = async (req, res, next) => {
@@ -18,6 +19,10 @@ export const updateProgress = async (req, res, next) => {
     const lecture = await LectureModel.findById(lectureId);
     if (!lecture) {
       return res.status(404).json({ message: "Lecture not found" });
+    }
+
+    if (lecture.courseId.toString() !== courseId.toString()) {
+      return res.status(400).json({ message: "Lecture does not belong to this course" });
     }
 
     // Check if student is enrolled
@@ -56,9 +61,28 @@ export const updateProgress = async (req, res, next) => {
       await progress.save();
     }
 
+    let certificate = null;
+    const completedCount = progress.completedLectures.length;
+    const totalLectures = course.lectures.length;
+    const completedCourse =
+      req.user.role === "student" && totalLectures > 0 && completedCount >= totalLectures;
+
+    if (completedCourse) {
+      certificate = await CertificateModel.findOne({ userId, courseId });
+
+      if (!certificate) {
+        certificate = await CertificateModel.create({
+          userId,
+          courseId,
+          certificateId: `CERT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        });
+      }
+    }
+
     res.status(200).json({
       message: "Progress updated",
       progress,
+      certificate,
     });
   } catch (err) {
     next(err);

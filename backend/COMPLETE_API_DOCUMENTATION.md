@@ -32,7 +32,7 @@ A full-featured online learning platform built with Node.js, Express, MongoDB, a
 - Delete lectures (instructor only)
 
 ### ✅ Quiz & Assessment
-- Create quizzes with multiple-choice questions (admin)
+- Create quizzes with multiple-choice questions (instructor for own courses, admin for any course)
 - Get quiz details
 - Attempt quizzes with answer tracking
 - Auto-scoring with pass/fail determination (75% threshold)
@@ -269,10 +269,10 @@ Authorization: Bearer {instructorToken}
 
 ### Quiz Endpoints
 
-#### Create Quiz (Admin Only)
+#### Create Quiz (Instructor/Admin)
 ```http
 POST /quizzes/quiz/{courseId}
-Authorization: Bearer {adminToken}
+Authorization: Bearer {instructorToken}
 Content-Type: application/json
 
 {
@@ -417,7 +417,7 @@ Authorization: Bearer {jwt_token}
 | Endpoint | Student | Instructor | Admin |
 |----------|---------|------------|-------|
 | Create Course | ✗ | ✓ | ✓ |
-| Create Quiz | ✗ | ✗ | ✓ |
+| Create Quiz | ✗ | ✓ | ✓ |
 | Attempt Quiz | ✓ | ✗ | ✗ |
 | Manage Users | ✗ | ✗ | ✓ |
 | Enroll Course | ✓ | ✗ | ✗ |

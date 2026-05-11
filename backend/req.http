@@ -231,9 +231,9 @@ Authorization: Bearer {{instructorToken}}
 # SECTION 5: QUIZ & ASSESSMENT
 ###############################################################################
 
-### 5.1 Create Quiz (Admin Only)
+### 5.1 Create Quiz (Instructor/Admin Only)
 POST {{baseUrl}}/quizzes/quiz/{{courseId}}
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{instructorToken}}
 Content-Type: application/json
 
 {
@@ -479,7 +479,7 @@ Content-Type: application/json
 #    d) Run 3.2 - Get Course Details
 #
 # 3. ASSESSMENT SETUP:
-#    a) Run 5.1 - Create Quiz
+#    a) Run 5.1 - Create Quiz as the instructor who owns the course
 #    b) Run 5.2 - Get Quiz
 #
 # 4. STUDENT LEARNING:

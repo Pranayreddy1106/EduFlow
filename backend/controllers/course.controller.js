@@ -1,5 +1,22 @@
 import { CourseModel as Course } from "../models/Course.js";
 
+// GET ALL COURSES
+export const getAllCourses = async (req, res, next) => {
+  try {
+    const courses = await Course.find()
+      .populate("instructor", "name email")
+      .populate("lectures", "title duration isPreview")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      count: courses.length,
+      courses,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // CREATE COURSE (Instructor only)
 export const createCourse = async (req, res, next) => {
   try {
@@ -79,14 +96,19 @@ export const isEnrolled = async (req, res, next) => {
   }
 };
 
-// GET MY COURSES (Student enrolled courses)
+// GET MY COURSES (Student enrolled courses / Instructor created courses)
 export const getMyCourses = async (req, res, next) => {
   try {
     const userId = req.user._id;
+    const query =
+      req.user.role === "instructor"
+        ? { instructor: userId }
+        : { students: userId };
 
-    const courses = await Course.find({
-      students: userId,
-    }).select("title thumbnail");
+    const courses = await Course.find(query)
+      .populate("instructor", "name email")
+      .populate("lectures", "title duration isPreview videoUrl embedUrl description resources")
+      .sort({ createdAt: -1 });
 
     res.status(200).json({
       count: courses.length,

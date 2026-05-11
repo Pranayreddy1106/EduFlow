@@ -4,17 +4,17 @@ const reviewSchema = new Schema(
   {
     userId: {
       type: Types.ObjectId,
-      ref: "user",
+      ref: "User",
       required: [true, "User ID is required"],
     },
     courseId: {
       type: Types.ObjectId,
-      ref: "course",
+      ref: "Course",
       required: [true, "Course ID is required"],
     },
     instructorId: {
       type: Types.ObjectId,
-      ref: "user",
+      ref: "User",
       required: [true, "Instructor ID is required"],
     },
     rating: {

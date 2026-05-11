@@ -38,7 +38,7 @@ const lectureSchema = new Schema(
     resources: [{ type: resourceSchema, default: [] }],
     courseId: {
       type: Types.ObjectId,
-      ref: "course",
+      ref: "Course",
       required: [true, "Course ID is required"],
     },
   },

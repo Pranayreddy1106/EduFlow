@@ -2,10 +2,20 @@ import { QuizModel } from "../models/Quiz.js";
 import { QuizAttemptModel } from "../models/QuizAttempt.js";
 import { CourseModel } from "../models/Course.js";
 
-export const createQuiz = async (req, res) => {    //only instructor can create quiz for a course
+export const createQuiz = async (req, res) => {
   try {
     const { courseId } = req.params;
     const { questions } = req.body;
+
+    const course = await CourseModel.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: "Course not found" });
+    }
+
+    const ownsCourse = course.instructor.toString() === req.user._id.toString();
+    if (req.user.role === "instructor" && !ownsCourse) {
+      return res.status(403).json({ message: "Not your course" });
+    }
 
     if (!questions || questions.length === 0) {    //validating that questions are provided
       return res.status(400).json({ message: "Questions are required" });
@@ -61,6 +71,10 @@ export const attemptQuiz = async (req, res) => {   //only students can attempt t
     const { courseId } = req.params;
     const { answers } = req.body;
     const userId = req.user._id;
+
+    if (req.user.role !== "student") {
+      return res.status(403).json({ message: "Only students can attempt quizzes" });
+    }
 
     const quiz = await QuizModel.findOne({ courseId });
 

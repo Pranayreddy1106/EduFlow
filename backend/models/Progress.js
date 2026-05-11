@@ -4,24 +4,24 @@ const progressSchema = new Schema(
   {
     userId: {
       type: Types.ObjectId,
-      ref: "user",
+      ref: "User",
       required: [true, "User ID is required"],
     },
     courseId: {
       type: Types.ObjectId,
-      ref: "course",
+      ref: "Course",
       required: [true, "Course ID is required"],
     },
     completedLectures: [
       {
         type: Types.ObjectId,
-        ref: "lecture",
+        ref: "Lecture",
       },
     ],
     lastWatched: {
       lectureId: {
         type: Types.ObjectId,
-        ref: "lecture",
+        ref: "Lecture",
       },
       timestamp: {
         type: Number, // in seconds

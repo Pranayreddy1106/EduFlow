@@ -17,7 +17,7 @@ const courseSchema = new Schema(
     },
     instructor: {
       type: Types.ObjectId,
-      ref: "user",
+      ref: "User",
       required: [true, "Instructor ID is required"],
     },
     
@@ -29,13 +29,13 @@ const courseSchema = new Schema(
     lectures: [
       {
         type: Types.ObjectId,
-        ref: "lecture",
+        ref: "Lecture",
       },
     ],
     students: [
       {
         type: Types.ObjectId,
-        ref: "user",
+        ref: "User",
       },
     ],
     averageRating: {

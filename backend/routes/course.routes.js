@@ -1,6 +1,7 @@
 import express from "express";
 import {
   createCourse,
+  getAllCourses,
   isEnrolled,
   getMyCourses,
   getCourseById,
@@ -11,6 +12,9 @@ import { verifyToken } from "../middleware/auth.middleware.js";
 import { restrictTo } from "../middleware/role.middleware.js";
 
 const router = express.Router();
+
+// GET ALL COURSES
+router.get("/", getAllCourses);
 
 // CREATE COURSE (ONLY INSTRUCTOR)
 router.post(
