@@ -5,6 +5,26 @@ export default function CourseCard({ course }) {
   const students = Array.isArray(course.students) ? course.students.length : course.students || 0;
   const rating = course.averageRating || course.rating || 0;
 
+  // Generate a color-based thumbnail using the course title
+  const generateThumbnail = () => {
+    if (course.thumbnail) return course.thumbnail;
+    
+    // Create a deterministic color from course title
+    let hash = 0;
+    const str = course.title || 'Course';
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    
+    const colors = ['8B5CF6', '6366F1', 'EC4899', 'F59E0B', '10B981', '06B6D4', 'EF4444'];
+    const color = colors[Math.abs(hash) % colors.length];
+    
+    // Use a more reliable image service
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(course.title)}&background=${color}&color=fff&size=400&bold=true&font-size=0.35`;
+  };
+
   return (
     <Link
       to={`/courses/${course._id}`}
@@ -12,9 +32,12 @@ export default function CourseCard({ course }) {
     >
       <div className='relative'>
         <img
-          src={course.thumbnail || 'https://via.placeholder.com/400x200?text=No+Image'}
+          src={generateThumbnail()}
           alt={course.title}
-          className='h-48 w-full object-cover'
+          className='h-48 w-full object-cover bg-dark'
+          onError={(e) => {
+            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(course.title)}&background=8B5CF6&color=fff&size=400&bold=true`;
+          }}
         />
         <div className='absolute top-3 right-3 bg-primary px-3 py-1 rounded-full text-sm font-semibold'>
           {course.price ? `$${course.price}` : 'Free'}
