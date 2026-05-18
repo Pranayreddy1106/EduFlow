@@ -46,9 +46,14 @@ export default function Navbar() {
               Browse
             </NavLink>
             {user && (
-              <NavLink to='/dashboard' className={navLinkClass}>
-                {dashboardLabel}
-              </NavLink>
+              <>
+                <NavLink to='/dashboard' className={navLinkClass}>
+                  {dashboardLabel}
+                </NavLink>
+                <NavLink to='/chat' className={navLinkClass}>
+                  Chat
+                </NavLink>
+              </>
             )}
           </div>
 

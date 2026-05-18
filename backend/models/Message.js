@@ -29,6 +29,7 @@ const messageSchema = new Schema(
     timestamp: {
       type: Date,
       default: Date.now,
+      expires: 86400, // Message expires after 24 hours
     },
   },
   {

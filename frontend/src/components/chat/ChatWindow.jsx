@@ -43,9 +43,15 @@ export default function ChatWindow({ courseId, courseName, messages, onSendMessa
 
   return (
     <div className='col-span-9 bg-card rounded-3xl border border-border flex flex-col'>
-      <div className='p-6 border-b border-border'>
-        <h2 className='text-2xl font-bold'>{courseName}</h2>
-        <p className='text-sm text-gray-400 mt-1'>Course Discussion</p>
+      <div className='p-6 border-b border-border flex justify-between items-center'>
+        <div>
+          <h2 className='text-2xl font-bold'>{courseName}</h2>
+          <p className='text-sm text-gray-400 mt-1'>Course Discussion</p>
+        </div>
+        <div className='flex items-center gap-2'>
+          <div className={`w-2 h-2 rounded-full ${chatService.isConnected() ? 'bg-green-500' : 'bg-red-500'}`}></div>
+          <span className='text-xs text-gray-400'>{chatService.isConnected() ? 'Connected' : 'Disconnected'}</span>
+        </div>
       </div>
 
       <MessageList messages={messages} loading={loading} />
@@ -54,15 +60,15 @@ export default function ChatWindow({ courseId, courseName, messages, onSendMessa
         <form onSubmit={handleSendMessage} className='flex gap-3'>
           <input
             type='text'
-            placeholder='Type a message...'
+            placeholder={chatService.isConnected() ? 'Type a message...' : 'Connecting...'}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            disabled={sending || !courseId}
+            disabled={sending || !courseId || !chatService.isConnected()}
             className='flex-1 bg-dark border border-border rounded-xl p-4 outline-none focus:border-primary transition disabled:opacity-50 disabled:cursor-not-allowed'
           />
           <button
             type='submit'
-            disabled={sending || !inputValue.trim() || !courseId}
+            disabled={sending || !inputValue.trim() || !courseId || !chatService.isConnected()}
             className='bg-primary px-6 py-4 rounded-xl font-semibold hover:bg-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2'
           >
             <FaPaperPlane className='text-sm' />

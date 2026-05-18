@@ -11,6 +11,8 @@ import ProfilePage from './pages/ProfilePage';
 import CertificatesPage from './pages/CertificatesPage';
 import PaymentPage from './pages/PaymentPage';
 import AdminPanel from './pages/AdminPanel';
+import ChatPage from './pages/ChatPage';
+import PublicProfile from './pages/PublicProfile';
 import NotFound from './pages/NotFound';
 import ProtectedRoute from './components/common/ProtectedRoute';
 
@@ -50,6 +52,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route path='/profile/:id' element={<PublicProfile />} />
       <Route
         path='/certificates'
         element={
@@ -71,6 +74,23 @@ export default function App() {
         element={
           <ProtectedRoute>
             <AdminPanel />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path='/chat'
+        element={
+          <ProtectedRoute>
+            <ChatPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path='/chat/:courseId'
+        element={
+          <ProtectedRoute>
+            <ChatPage />
           </ProtectedRoute>
         }
       />

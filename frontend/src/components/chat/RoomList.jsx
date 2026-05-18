@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { FaUsers } from 'react-icons/fa';
 import courseService from '../../services/courseService';
 
-export default function RoomList({ selectedRoom, onSelectRoom, courses }) {
+export default function RoomList({ selectedRoom, onSelectRoom, courses, onlineCounts = {} }) {
   const [roomsWithCount, setRoomsWithCount] = useState([]);
 
   useEffect(() => {
@@ -11,10 +11,10 @@ export default function RoomList({ selectedRoom, onSelectRoom, courses }) {
       id: course._id,
       name: course.title,
       unread: 0,
-      usersOnline: Math.floor(Math.random() * 10) + 1, // Placeholder
+      usersOnline: onlineCounts[course._id] || 0,
     }));
     setRoomsWithCount(rooms);
-  }, [courses]);
+  }, [courses, onlineCounts]);
 
   if (!courses.length) {
     return (

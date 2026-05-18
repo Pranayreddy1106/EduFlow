@@ -45,7 +45,7 @@ export const initChatSocket = (io) => {
     console.log("User connected:", socket.id);
 
     // Join a chat room (course chat)
-    socket.on("join_room", async (data) => {
+    socket.on("join_room", async (data, callback) => {
       try {
         const { token, courseId } = data;
 
@@ -79,6 +79,12 @@ export const initChatSocket = (io) => {
         // Join room
         socket.join(courseId);
         
+        // Store user info on socket object for easy access
+        socket.userName = userName;
+        socket.userId = userId;
+        socket.userRole = userRole;
+        socket.currentCourseId = courseId;
+
         // Track connection (allow multiple connections for same user)
         rooms[courseId].push({
           socketId: socket.id,
@@ -93,9 +99,11 @@ export const initChatSocket = (io) => {
           .sort({ timestamp: -1 })
           .limit(50);
         
-        // Send previous messages to this user (reverse to get chronological order)
+        const sortedMessages = previousMessages.reverse();
+
+        // Send previous messages to this user
         socket.emit("load_messages", {
-          messages: previousMessages.reverse(),
+          messages: sortedMessages,
           roomInfo: {
             courseId,
             totalUsers: rooms[courseId].length,
@@ -104,12 +112,16 @@ export const initChatSocket = (io) => {
 
         // Notify others in room
         socket.to(courseId).emit("user_joined", {
+          courseId,
           userName,
           message: `${userName} joined the chat`,
           totalUsers: rooms[courseId].length,
         });
 
         console.log(`User ${userName} (${userId}) joined course chat ${courseId}`);
+        
+        // Acknowledge join
+        if (typeof callback === 'function') callback({ success: true });
       } catch (err) {
         console.error("Join room error:", err);
         socket.emit("error", { message: "Invalid token or access denied" });
@@ -117,34 +129,24 @@ export const initChatSocket = (io) => {
     });
 
     // Send message
-    socket.on("send_message", async (data) => {
+    socket.on("send_message", async (data, callback) => {
       try {
         const { courseId, token, message } = data;
+        
+        // Verify token
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const userId = decoded.id;
 
-        // Verify user is connected to this room
-        const userInRoom = rooms[courseId]?.some(
-          (u) => u.socketId === socket.id
-        );
-
-        if (!userInRoom) {
-          return socket.emit("error", {
-            message: "You are not connected to this room",
-          });
-        }
-
-        // Get user info from tracking
-        const userInfo = rooms[courseId].find(
-          (u) => u.socketId === socket.id
-        );
+        // Use info from socket object or find in rooms
+        const userName = socket.userName || "Anonymous";
+        const userRole = socket.userRole || "student";
 
         // Store message in DB
         const msgObj = await MessageModel.create({
           courseId,
           userId,
-          userName: userInfo.userName,
-          userRole: userInfo.userRole,
+          userName,
+          userRole,
           message,
           timestamp: new Date(),
         });
@@ -152,9 +154,14 @@ export const initChatSocket = (io) => {
         // Broadcast to room
         io.to(courseId).emit("receive_message", msgObj);
         
+        console.log(`Message from ${userName} in ${courseId}: ${message}`);
+        
+        // Acknowledge success
+        if (typeof callback === 'function') callback({ success: true });
       } catch (err) {
         console.error("Send message error:", err);
-        socket.emit("error", { message: "Invalid token or unable to send message" });
+        if (typeof callback === 'function') callback({ success: false, message: "Unable to send message" });
+        socket.emit("error", { message: "Unable to send message" });
       }
     });
 
@@ -178,6 +185,7 @@ export const initChatSocket = (io) => {
         }
 
         socket.to(courseId).emit("user_left", {
+          courseId,
           userName: userInfo?.userName || "User",
           message: `${userInfo?.userName || "User"} left the chat`,
           totalUsers: rooms[courseId]?.length || 0,
@@ -242,6 +250,7 @@ export const initChatSocket = (io) => {
           // Notify others
           if (rooms[courseId]?.length > 0) {
             io.to(courseId).emit("user_left", {
+              courseId,
               userName: disconnectedUser.userName,
               message: `${disconnectedUser.userName} disconnected`,
               totalUsers: rooms[courseId].length,

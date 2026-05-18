@@ -1,11 +1,12 @@
 import { useContext } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import Navbar from '../components/common/Navbar';
 import { ChatBox } from '../components/chat';
 import { AuthContext } from '../context/AuthContext';
 
 export default function ChatPage() {
   const { user } = useContext(AuthContext);
+  const { courseId } = useParams();
 
   // Redirect non-authenticated users to login
   if (!user) {
@@ -16,7 +17,7 @@ export default function ChatPage() {
     <div className='min-h-screen bg-background'>
       <Navbar />
       <div className='h-[calc(100vh-80px)] overflow-hidden'>
-        <ChatBox />
+        <ChatBox initialCourseId={courseId} />
       </div>
     </div>
   );

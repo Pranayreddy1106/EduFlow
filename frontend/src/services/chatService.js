@@ -10,7 +10,7 @@ class ChatService {
   connect() {
     if (this.socket?.connected) return;
 
-    const SOCKET_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+    const SOCKET_URL = process.env.REACT_APP_SOCKET_URL || 'http://localhost:5000';
     
     this.socket = io(SOCKET_URL, {
       reconnection: true,
@@ -52,30 +52,21 @@ class ChatService {
     }
 
     this.currentCourseId = courseId;
-
     this.socket.emit('join_room', { token, courseId }, (response) => {
       if (callback) callback(response);
     });
+  }
 
-    // Listen for initial load of messages
-    this.socket.on('load_messages', (data) => {
-      if (callback) callback({ type: 'load_messages', data });
-    });
+  on(event, callback) {
+    this.socket?.on(event, callback);
+  }
 
-    // Listen for new user joined
-    this.socket.on('user_joined', (data) => {
-      if (callback) callback({ type: 'user_joined', data });
-    });
+  off(event, callback) {
+    this.socket?.off(event, callback);
+  }
 
-    // Listen for received messages
-    this.socket.on('receive_message', (message) => {
-      if (callback) callback({ type: 'receive_message', message });
-    });
-
-    // Listen for user left
-    this.socket.on('user_left', (data) => {
-      if (callback) callback({ type: 'user_left', data });
-    });
+  emit(event, data, callback) {
+    this.socket?.emit(event, data, callback);
   }
 
   leaveRoom(courseId) {

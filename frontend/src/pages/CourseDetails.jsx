@@ -186,12 +186,20 @@ export default function CourseDetails() {
               </p>
 
               {canWatch ? (
-                <Link
-                  to={firstLecture ? `/courses/${course._id}/lectures/${firstLecture}` : '#'}
-                  className='block text-center bg-primary w-full py-4 rounded-xl font-semibold hover:bg-purple-700 transition mb-4'
-                >
-                  Start Learning
-                </Link>
+                <div className='space-y-4'>
+                  <Link
+                    to={firstLecture ? `/courses/${course._id}/lectures/${firstLecture}` : '#'}
+                    className='block text-center bg-primary w-full py-4 rounded-xl font-semibold hover:bg-purple-700 transition'
+                  >
+                    Start Learning
+                  </Link>
+                  <Link
+                    to={`/chat/${course._id}`}
+                    className='block text-center bg-dark border border-primary text-primary w-full py-4 rounded-xl font-semibold hover:bg-primary hover:text-white transition'
+                  >
+                    Join Course Chat
+                  </Link>
+                </div>
               ) : (
                 <button
                   onClick={handleEnroll}
